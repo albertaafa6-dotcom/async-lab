@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Async Flow Exercises</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="badge">Praktikum · Async JavaScript</div>
+    <h1>Async Flow<br/><span class="hl">Exercises</span></h1>
+    <p class="sub">Event Loop · Microtask · Macrotask · Async/Await</p>
+  </header>
+
+  <main>
+
+    <!-- STEP 1 -->
+    <section class="card" id="step1">
+      <div class="card-head">
+        <span class="num">01</span>
+        <div>
+          <h2>Eksekusi Sinkron</h2>
+          <p class="desc">Kode berjalan baris per baris, berurutan</p>
+        </div>
+        <span class="tag sync">Synchronous</span>
+      </div>
+      <div class="cols">
+        <div class="code-wrap">
+          <div class="code-label">Kode</div>
+          <pre><code><span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"A"</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"B"</span>);
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"C"</span>);</code></pre>
+        </div>
+        <div class="explain-wrap">
+          <div class="code-label">Output & Penjelasan</div>
+          <div class="output">A<br/>B<br/>C</div>
+          <p class="note">Dieksekusi langsung secara berurutan di <strong>Call Stack</strong>. Tidak ada penundaan, tidak ada antrean — apa yang ditulis, itu yang keluar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card" id="step2">
+      <div class="card-head">
+        <span class="num">02</span>
+        <div>
+          <h2>setTimeout — Makrotugas</h2>
+          <p class="desc">Callback masuk ke Macrotask Queue</p>
+        </div>
+        <span class="tag macro">Macrotask</span>
+      </div>
+      <div class="cols">
+        <div class="code-wrap">
+          <div class="code-label">Kode</div>
+          <pre><code><span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Mulai"</span>);
+
+<span class="kw">setTimeout</span>(() => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Waktu Habis"</span>);
+}, <span class="num">0</span>);
+
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Selesai"</span>);</code></pre>
+        </div>
+        <div class="explain-wrap">
+          <div class="code-label">Output & Penjelasan</div>
+          <div class="output">Mulai<br/>Selesai<br/><span class="dim">Waktu Habis</span></div>
+          <p class="note">Meski delay <code>0ms</code>, <code>setTimeout</code> tetap dikirim ke <strong>Macrotask Queue</strong>. Ia hanya dijalankan setelah Call Stack kosong dan semua microtask selesai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card" id="step3">
+      <div class="card-head">
+        <span class="num">03</span>
+        <div>
+          <h2>Promise — Microtask</h2>
+          <p class="desc">Callback .then() masuk ke Microtask Queue</p>
+        </div>
+        <span class="tag micro">Microtask</span>
+      </div>
+      <div class="cols">
+        <div class="code-wrap">
+          <div class="code-label">Kode</div>
+          <pre><code><span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Mulai"</span>);
+
+<span class="kw">Promise</span>.<span class="fn">resolve</span>().<span class="fn">then</span>(() => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Promise"</span>);
+});
+
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Selesai"</span>);</code></pre>
+        </div>
+        <div class="explain-wrap">
+          <div class="code-label">Output & Penjelasan</div>
+          <div class="output">Mulai<br/>Selesai<br/><span class="micro-color">Promise</span></div>
+          <p class="note"><code>.then()</code> dimasukkan ke <strong>Microtask Queue</strong> — lebih prioritas dari setTimeout, tapi tetap setelah kode sinkron saat ini selesai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="card highlight" id="step4">
+      <div class="card-head">
+        <span class="num">04</span>
+        <div>
+          <h2>Microtask vs Macrotask</h2>
+          <p class="desc">Promise selalu lebih dulu dari setTimeout</p>
+        </div>
+        <span class="tag compare">Perbandingan</span>
+      </div>
+      <div class="cols">
+        <div class="code-wrap">
+          <div class="code-label">Kode</div>
+          <pre><code><span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Mulai"</span>);
+
+<span class="kw">setTimeout</span>(() => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Waktu Habis"</span>);
+}, <span class="num">0</span>);
+
+<span class="kw">Promise</span>.<span class="fn">resolve</span>().<span class="fn">then</span>(() => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Promise"</span>);
+});
+
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"Selesai"</span>);</code></pre>
+        </div>
+        <div class="explain-wrap">
+          <div class="code-label">Output & Urutan Prioritas</div>
+          <div class="output">
+            <span class="line-sync">① Mulai</span>
+            <span class="line-sync">② Selesai</span>
+            <span class="line-micro">③ Promise <em>← microtask dulu</em></span>
+            <span class="line-macro">④ Waktu Habis <em>← macrotask terakhir</em></span>
+          </div>
+          <div class="priority-bar">
+            <div class="pr sync">Sync</div>
+            <div class="pr micro">Microtask</div>
+            <div class="pr macro">Macrotask</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="card" id="step5">
+      <div class="card-head">
+        <span class="num">05</span>
+        <div>
+          <h2>Async / Await</h2>
+          <p class="desc">async function dengan await Promise</p>
+        </div>
+        <span class="tag async">Async/Await</span>
+      </div>
+      <div class="cols">
+        <div class="code-wrap">
+          <div class="code-label">Kode</div>
+          <pre><code><span class="kw">async</span> <span class="kw">function</span> <span class="fn">test</span>() {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"1"</span>);
+  <span class="kw">await</span> <span class="kw">Promise</span>.<span class="fn">resolve</span>();
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"2"</span>);
+}
+
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"3"</span>);
+<span class="fn">test</span>();
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"4"</span>);</code></pre>
+        </div>
+        <div class="explain-wrap">
+          <div class="code-label">Output & Penjelasan</div>
+          <div class="output">
+            <span class="line-sync">3</span>
+            <span class="line-sync">1</span>
+            <span class="line-sync">4</span>
+            <span class="line-micro">2 <em>← setelah await selesai</em></span>
+          </div>
+          <p class="note"><code>await</code> menjeda eksekusi fungsi dan melepas kontrol ke Call Stack. Kode di luar fungsi (<code>"4"</code>) jalan dulu, baru <code>"2"</code> dilanjutkan via microtask.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6 -->
+    <section class="card challenge" id="step6">
+      <div class="card-head">
+        <span class="num">06</span>
+        <div>
+          <h2>Tantangan Tingkat Lanjut</h2>
+          <p class="desc">Prediksi output sebelum melihat jawabannya!</p>
+        </div>
+        <span class="tag hard">Challenge</span>
+      </div>
+      <div class="cols">
+        <div class="code-wrap">
+          <div class="code-label">Kode — Prediksi Dulu!</div>
+          <pre><code><span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"A"</span>);
+
+<span class="kw">setTimeout</span>(() => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"B"</span>);
+}, <span class="num">0</span>);
+
+<span class="kw">Promise</span>.<span class="fn">resolve</span>().<span class="fn">then</span>(() => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"C"</span>);
+});
+
+<span class="fn">console</span>.<span class="fn">log</span>(<span class="str">"D"</span>);</code></pre>
+        </div>
+        <div class="explain-wrap">
+          <div class="code-label">Jawaban & Analisis</div>
+          <div class="output">
+            <span class="line-sync">① A — sinkron langsung</span>
+            <span class="line-sync">② D — sinkron langsung</span>
+            <span class="line-micro">③ C — microtask (Promise)</span>
+            <span class="line-macro">④ B — macrotask (setTimeout)</span>
+          </div>
+          <p class="note"><strong>Rumus Event Loop:</strong> Kode Sinkron → Microtask Queue → Macrotask Queue. Promise (<code>C</code>) selalu menang dari setTimeout (<code>B</code>) meski keduanya delay 0.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Praktikum Pemrograman Web · Async Flow Exercises · 2026</p>
+  </footer>
+
+  <script src="main.js" type="module"></script>
+</body>
+</html>
